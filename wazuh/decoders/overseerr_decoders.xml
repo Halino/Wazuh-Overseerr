@@ -1,0 +1,34 @@
+<!--
+  Overseerr / Jellyseerr / Seer authentication decoders for Wazuh.
+
+  These apps (Overseerr and its forks Jellyseerr and Seer) use a Winston
+  logger that writes a human-readable app log, typically at
+  .../config/logs/overseerr.log (rotated as overseerr-YYYY-MM-DD.log).
+  Lines look like:
+
+    <ts> [info][Auth]: Failed sign-in attempt {"ip":"<ip>","email":"<email>"}
+    <ts> [debug][Auth]: Successfully logged in user {"userId":<n>}
+
+  These decoders are CONTENT-BASED: they match on the message text, not on a
+  syslog program name, so they work whether the file is read locally with a
+  <localfile> or forwarded via syslog. No syslog header is required.
+
+  IMPORTANT: successful auth ("Successfully logged in/out ...") is emitted at
+  DEBUG level. It is only present when the app log level includes debug, which
+  is the default in many Overseerr / Jellyseerr deployments (LOG_LEVEL=debug).
+  Failed sign-in attempts are logged regardless of level.
+-->
+
+<!-- Failed sign-in attempt: extract source IP and the attempted email. -->
+<decoder name="overseerr">
+  <prematch type="pcre2">Failed (sign-in|login) attempt</prematch>
+  <regex type="pcre2">"ip":"(?:::ffff:)?([\d.]+)"[^}]*"email":"([^"]*)"</regex>
+  <order>srcip,dstuser</order>
+</decoder>
+
+<!-- Successful auth (debug level): extract the action and the userId. -->
+<decoder name="overseerr-auth">
+  <prematch type="pcre2">\[Auth\]: Successfully (logged in|logged out|authenticated|signed in)</prematch>
+  <regex type="pcre2">Successfully (logged in|logged out|authenticated|signed in).*?"userId":(\d+)</regex>
+  <order>seer_action,seer_userid</order>
+</decoder>

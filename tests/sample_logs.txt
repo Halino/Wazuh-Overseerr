@@ -1,0 +1,27 @@
+# Sample Overseerr / Jellyseerr / Seer log lines for testing with wazuh-logtest
+# Run: /var/ossec/bin/wazuh-logtest
+# Then paste any line below (without the leading "# " comment prefix).
+# IP addresses are RFC 5737 documentation ranges; emails use example.com.
+# NOTE: these decoders are CONTENT-BASED - unlike syslog-keyed rulesets, the
+# lines decode WITHOUT a leading "Mon DD HH:MM:SS host" syslog header. The
+# prematch keys on the message text ("Failed sign-in attempt" / "[Auth]:
+# Successfully ..."), so a bare app-log line is enough.
+
+# ---- Successful login (rule 110600) ----
+# Emitted at DEBUG level - only present when the app log level includes debug
+# (the default in many deployments, LOG_LEVEL=debug).
+2026-07-09T12:00:00.000Z [debug][Auth]: Successfully logged in user {"userId":1}
+
+# ---- Successful logout (rule 110600) ----
+2026-07-09T12:05:00.000Z [debug][Auth]: Successfully logged out user {"userId":1}
+
+# ---- Failed sign-in attempt (rule 110601; 5 in 120s from same IP -> 110602) ----
+2026-07-09T12:10:00.000Z [info][Auth]: Failed sign-in attempt {"ip":"203.0.113.10","email":"attacker@example.com"}
+
+# ---- Failed sign-in with IPv4-mapped IPv6 source (rule 110601) ----
+# The decoder strips a leading ::ffff: so srcip is the bare IPv4 address.
+2026-07-09T12:11:00.000Z [info][Auth]: Failed sign-in attempt {"ip":"::ffff:198.51.100.25","email":"victim@example.com"}
+
+# To exercise the correlation:
+# - Paste a "Failed sign-in attempt" line 5+ times within 120 s (same "ip")
+#   to trigger 110602 (brute force, T1110).

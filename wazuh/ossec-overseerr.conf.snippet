@@ -1,0 +1,35 @@
+<!--
+  Snippet for ossec.conf (inside <ossec_config>), on the Wazuh agent that runs
+  on (or has access to) the Overseerr / Jellyseerr / Seer host. It tails the
+  app log so the decoders can parse authentication events.
+
+  Overseerr and its forks write their log under the config directory, e.g.:
+    Docker (default):   /app/config/logs/overseerr.log
+    Host-mounted vol:   <your-config-path>/logs/overseerr.log
+  The file is rotated daily as overseerr-YYYY-MM-DD.log, so a glob is used to
+  keep following the current file.
+
+  The decoders are content-based, so a plain "syslog" log_format (one event per
+  line) is all that is needed - no syslog header is expected on the line.
+-->
+
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/app/config/logs/overseerr-*.log</location>
+</localfile>
+
+<!--
+  Alternative: if the app forwards its log to a central syslog collector on the
+  Wazuh manager, receive it via <remote> instead and let the same content-based
+  decoders match:
+
+  <remote>
+    <connection>syslog</connection>
+    <port>514</port>
+    <protocol>udp</protocol>
+    <allowed-ips>192.168.0.0/16</allowed-ips>
+  </remote>
+
+  Decoders/rules load automatically from /var/ossec/etc/decoders/ and
+  /var/ossec/etc/rules/.
+-->

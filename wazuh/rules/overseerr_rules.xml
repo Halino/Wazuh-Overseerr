@@ -1,0 +1,38 @@
+<!--
+  Overseerr / Jellyseerr / Seer authentication rules for Wazuh.
+  Rule IDs 110600-110602 (a dedicated block to avoid clashes with other rulesets).
+  Covers successful auth (debug level), failed sign-ins and brute-force
+  correlation. MITRE ATT&CK mappings included.
+-->
+<group name="overseerr,">
+
+  <!-- Successful auth (login / logout / authenticate / sign-in). Emitted at
+       DEBUG level, so only present when the app log level includes debug. -->
+  <rule id="110600" level="3">
+    <decoded_as>overseerr-auth</decoded_as>
+    <description>Overseerr/Jellyseerr: $(seer_action) - userId $(seer_userid)</description>
+    <group>overseerr,authentication_success,</group>
+  </rule>
+
+  <!-- Failed sign-in attempt: attempted email + source IP. -->
+  <rule id="110601" level="6">
+    <decoded_as>overseerr</decoded_as>
+    <description>Overseerr/Jellyseerr: FAILED sign-in - $(dstuser) from $(srcip)</description>
+    <group>overseerr,authentication_failed,</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <!-- Brute force: repeated failures from the same source. -->
+  <rule id="110602" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>110601</if_matched_sid>
+    <same_source_ip />
+    <description>Overseerr/Jellyseerr: BRUTE FORCE from $(srcip)</description>
+    <group>overseerr,authentication_failures,</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+</group>
