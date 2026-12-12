@@ -33,5 +33,8 @@
 # ---- Reordered fields and IPv4-mapped address (110601) ----
 2026-01-15T10:00:00.000Z [warn][API]: Failed sign-in attempt using invalid Seerr password {"email":"audit@example.invalid","ip":"::ffff:192.0.2.15"}
 
-# ---- Quick Connect failure with a Jellyfin username (110601) ----
-2026-01-15T10:00:00.000Z [warn][Auth]: Failed Quick Connect sign-in with Jellyfin user {"ip":"192.0.2.19","username":"audit"}
+# ---- Quick Connect sign-in denied for an unimported user (110601) ----
+2026-01-15T10:00:00.000Z [warn][API]: Failed Quick Connect sign-in attempt by unimported Jellyfin user {"ip":"192.0.2.19","jellyfinUserId":"example-id","jellyfinUsername":"audit"}
+
+# ---- Quick Connect authentication error with IPv6 and no user (110601) ----
+2026-01-15T10:00:00.000Z [error][Auth]: Quick Connect authentication failed {"error":"Authentication unsuccessful","ip":"2001:db8::19"}

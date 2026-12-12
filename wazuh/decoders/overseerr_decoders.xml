@@ -21,7 +21,7 @@
 
 <!-- Failed sign-in: the client address and identity may occur independently. -->
 <decoder name="overseerr">
-  <prematch type="pcre2">Failed (?:Quick Connect )?(?:sign-in|login)\b</prematch>
+  <prematch type="pcre2">Failed (?:Quick Connect )?(?:sign-in|login)\b|\[Auth\]: Quick Connect authentication failed\b</prematch>
 </decoder>
 <decoder name="overseerr">
   <parent>overseerr</parent>
@@ -30,7 +30,7 @@
 </decoder>
 <decoder name="overseerr">
   <parent>overseerr</parent>
-  <regex type="pcre2">"(?:email|username)"\s*:\s*"([^"]*)"</regex>
+  <regex type="pcre2">"(?:email|username|jellyfinUsername)"\s*:\s*"([^"]*)"</regex>
   <order>dstuser</order>
 </decoder>
 

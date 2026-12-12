@@ -24,8 +24,9 @@ as `overseerr-YYYY-MM-DD.log`). The relevant lines look like:
 <ts> [debug][Auth]: Successfully logged in user {"userId":<n>}
 ```
 
-Fields extracted: `srcip`, `dstuser` (the attempted email) on a failed sign-in;
-`seer_action`, `seer_userid` on a successful one.
+Fields extracted on a failed sign-in are `srcip` and `dstuser` (the attempted
+email or username, when logged). Successful events include `seer_action` and
+`seer_userid`.
 
 The decoders are **content-based**: they match on the message text, not on a
 syslog program name, so the lines decode **without** a leading
@@ -44,7 +45,7 @@ source addresses is stripped so `srcip` is the bare IPv4 address.
 | Rule ID | Level | Detects | MITRE |
 |---------|-------|---------|-------|
 | 110600 | 3 | Successful auth (login / logout / authenticated / signed in) — debug level | — |
-| 110601 | 6 | Failed sign-in attempt (email + source IP) | T1078 |
+| 110601 | 6 | Failed sign-in attempt, including Quick Connect | T1078 |
 | 110602 | 10 | Brute force (5 fails / 120 s, same IP) | T1110 |
 
 Rule IDs use a dedicated **110600-110602** block to avoid clashes with other
@@ -98,8 +99,9 @@ Expected: decoder `overseerr-auth`, rule **110600** (authentication_success).
 
 The failed-auth decoder handles IPv4 and IPv6, including IPv4-mapped addresses.
 It captures the source independently of the optional email or username, so an
-IP-only record can still contribute to source-based correlation. Quick Connect
-failures also reach the existing failure rule.
+IP-only record can still contribute to source-based correlation. The failure
+rule covers Seerr's Quick Connect authentication errors and sign-in denials,
+including the `jellyfinUsername` field when present.
 
 See `tests/sample_logs.txt` for the full set, including how to trigger the
 brute-force correlation (`110602`).
