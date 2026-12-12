@@ -19,11 +19,19 @@
   Failed sign-in attempts are logged regardless of level.
 -->
 
-<!-- Failed sign-in attempt: extract source IP and the attempted email. -->
+<!-- Failed sign-in: the client address and identity may occur independently. -->
 <decoder name="overseerr">
-  <prematch type="pcre2">Failed (sign-in|login) attempt</prematch>
-  <regex type="pcre2">"ip":"(?:::ffff:)?([\d.]+)"[^}]*"email":"([^"]*)"</regex>
-  <order>srcip,dstuser</order>
+  <prematch type="pcre2">Failed (?:Quick Connect )?(?:sign-in|login)\b|\[Auth\]: Quick Connect authentication failed\b</prematch>
+</decoder>
+<decoder name="overseerr">
+  <parent>overseerr</parent>
+  <regex type="pcre2">"ip"\s*:\s*"(?:::ffff:)?([a-fA-F0-9:.]+)"</regex>
+  <order>srcip</order>
+</decoder>
+<decoder name="overseerr">
+  <parent>overseerr</parent>
+  <regex type="pcre2">"(?:email|username|jellyfinUsername)"\s*:\s*"([^"]*)"</regex>
+  <order>dstuser</order>
 </decoder>
 
 <!-- Successful auth (debug level): extract the action and the userId. -->
