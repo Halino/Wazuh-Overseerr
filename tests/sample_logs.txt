@@ -25,3 +25,13 @@
 # To exercise the correlation:
 # - Paste a "Failed sign-in attempt" line 5+ times within 120 s (same "ip")
 #   to trigger 110602 (brute force, T1110).
+
+
+# ---- Dual-stack/no-email Seerr failure (110601; repeat for 110602) ----
+2026-01-15T10:00:00.000Z [warn][API]: Failed sign-in attempt using invalid Seerr password {"ip":"2001:db8::17"}
+
+# ---- Reordered fields and IPv4-mapped address (110601) ----
+2026-01-15T10:00:00.000Z [warn][API]: Failed sign-in attempt using invalid Seerr password {"email":"audit@example.invalid","ip":"::ffff:192.0.2.15"}
+
+# ---- Quick Connect failure with a Jellyfin username (110601) ----
+2026-01-15T10:00:00.000Z [warn][Auth]: Failed Quick Connect sign-in with Jellyfin user {"ip":"192.0.2.19","username":"audit"}

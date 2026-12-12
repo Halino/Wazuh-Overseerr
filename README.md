@@ -96,6 +96,11 @@ Or a successful login (needs debug-level logging):
 
 Expected: decoder `overseerr-auth`, rule **110600** (authentication_success).
 
+The failed-auth decoder handles IPv4 and IPv6, including IPv4-mapped addresses.
+It captures the source independently of the optional email or username, so an
+IP-only record can still contribute to source-based correlation. Quick Connect
+failures also reach the existing failure rule.
+
 See `tests/sample_logs.txt` for the full set, including how to trigger the
 brute-force correlation (`110602`).
 
